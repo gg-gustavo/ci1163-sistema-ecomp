@@ -4,3 +4,7 @@ __pycache__/
 instance/
 *.pdf
 *.tar.gz
+relatorio/*.aux
+relatorio/*.log
+relatorio/*.out
+relatorio/*.gz

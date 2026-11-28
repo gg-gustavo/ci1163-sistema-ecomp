@@ -1,0 +1,591 @@
+% Trabalho Prático — Design de Software, CI1163, 2026-2 (UFPR)
+% No Overleaf: defina relatorio/main.tex como arquivo principal e compile com pdfLaTeX.
+\documentclass[a4paper,11pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[portuges]{babel}
+\usepackage{graphicx}
+\usepackage[margin=2cm]{geometry}
+\usepackage{parskip}
+\usepackage{float}
+\usepackage{caption}
+\captionsetup{font=small}
+\begin{document}
+
+\begin{titlepage}
+\centering
+\vspace*{4cm}
+{\Huge\bfseries Sistema Ecomp\par}
+\vspace{1cm}
+{\Large Trabalho Prático\\ Design de Software\\ CI1163, 2026-2, Universidade Federal do Paraná\par}
+\vspace{2cm}
+{\large
+Gustavo Gabriel Ripka, GRR20203935\\
+Pedro Henrique Gurski, GRR20224759\\
+Ulisses Curvello Ferreira, GRR20223829\\
+Arthur Barreto Godoi, GRR20224377\\
+Gabriel Shigueo, GRR20221261\par}
+\end{titlepage}
+
+\tableofcontents
+\clearpage
+
+\section{Artefato 1 - Diagramas de Sequência de Sistema}
+
+\begin{center}
+\includegraphics[width=0.92\textwidth,keepaspectratio,height=0.85\textheight]{figuras/dss-01-cadastrar-projeto.png}\\
+{\small DSS 01 - Cadastrar Projeto (ECU001)}
+\end{center}
+
+\begin{center}
+\includegraphics[width=0.92\textwidth,keepaspectratio,height=0.85\textheight]{figuras/dss-02-cadastrar-etapas.png}\\
+{\small DSS 02 - Cadastrar Etapas (ECU002)}
+\end{center}
+
+\begin{center}
+\includegraphics[width=0.92\textwidth,keepaspectratio,height=0.85\textheight]{figuras/dss-03-adicionar-desenvolvedor.png}\\
+{\small DSS 03 - Adicionar Desenvolvedor (ECU003)}
+\end{center}
+
+\begin{center}
+\includegraphics[width=0.92\textwidth,keepaspectratio,height=0.85\textheight]{figuras/dss-04-cadastrar-atividade.png}\\
+{\small DSS 04 - Cadastrar Atividade (ECU004)}
+\end{center}
+
+\begin{center}
+\includegraphics[width=0.92\textwidth,keepaspectratio,height=0.85\textheight]{figuras/dss-05-cadastrar-item-fiscal.png}\\
+{\small DSS 05 - Cadastrar Item Fiscal (ECU005)}
+\end{center}
+
+\begin{center}
+\includegraphics[width=0.92\textwidth,keepaspectratio,height=0.85\textheight]{figuras/dss-06-cadastrar-membro.png}\\
+{\small DSS 06 - Cadastrar Membro (ECU006)}
+\end{center}
+
+\begin{center}
+\includegraphics[width=0.92\textwidth,keepaspectratio,height=0.85\textheight]{figuras/dss-07-gerar-relatorio.png}\\
+{\small DSS 07 - Gerar Relatório (ECU007)}
+\end{center}
+
+\clearpage\section{Artefato 2 - Contratos de Operação}
+
+\subsection{Contrato de Operação 01 - cadastrarProjeto}
+Autor: Gustavo Gabriel Ripka (GRR20203935)\\
+
+
+\subsubsection{Operação}
+\texttt{cadastrarProjeto(dadosProjeto)}
+
+\subsubsection{Referências cruzadas}
+ECU001 - Cadastrar Projeto; DSS: dss-01-cadastrar-projeto.puml.
+
+\subsubsection{Pré-condições}
+\begin{itemize}
+  \item O ator Direção de Projetos está autenticado no sistema.
+  \item \texttt{dadosProjeto} contém os dados obrigatórios do projeto e identifica um \texttt{Cliente} existente ou seus dados para cadastro.
+\end{itemize}
+
+\subsubsection{Pós-condições}
+\begin{itemize}
+  \item Uma instância de \texttt{Projeto} foi criada com dataInicio, prazoEntrega e descricao informados.
+  \item O \texttt{Projeto} foi associado a um \texttt{Cliente} (associação obrigatória Cliente [1]). Se o cliente foi informado como novo, a instância de \texttt{Cliente} foi criada com os dados fornecidos.
+  \item O \texttt{Projeto} foi associado à \texttt{Ecomp}, que passa a possuir esse projeto.
+  \item \texttt{contratoPdf} permanece sem arquivo até a execução bem-sucedida de \texttt{importarContrato(projeto, arquivoPdf)}.
+\end{itemize}
+
+\subsubsection{Anotações}
+\begin{itemize}
+  \item Se faltar um campo obrigatório, o sistema informa o erro e retorna à tela de cadastro preservando os dados já preenchidos; não cria \texttt{Projeto} nem associações.
+  \item A ausência de contrato não impede a confirmação do projeto; o fluxo apresenta a confirmação sem contrato.
+\end{itemize}
+
+\subsection{Contrato de Operação 02 - importarContrato}
+Autor: Gustavo Gabriel Ripka (GRR20203935)\\
+
+
+\subsubsection{Operação}
+\texttt{importarContrato(projeto, arquivoPdf)}
+
+\subsubsection{Referências cruzadas}
+ECU001 - Cadastrar Projeto; DSS: dss-01-cadastrar-projeto.puml.
+
+\subsubsection{Pré-condições}
+\begin{itemize}
+  \item O ator Direção de Projetos está autenticado no sistema.
+  \item \texttt{projeto} identifica um \texttt{Projeto} existente, criado pelo fluxo de cadastro.
+  \item \texttt{arquivoPdf} identifica um arquivo PDF disponível para importação.
+\end{itemize}
+
+\subsubsection{Pós-condições}
+\begin{itemize}
+  \item O atributo \texttt{contratoPdf} do \texttt{Projeto} identificado passa a referenciar o arquivo importado.
+  \item O arquivo PDF fica associado ao mesmo \texttt{Projeto}; não são criadas instâncias de \texttt{Cliente}, \texttt{Etapa} ou \texttt{ItemFiscal} por esta operação.
+\end{itemize}
+
+\subsubsection{Anotações}
+\begin{itemize}
+  \item Se o ator não importar um arquivo, o fluxo de ECU001 mostra a tela de confirmação sem contrato; \texttt{contratoPdf} permanece sem arquivo.
+  \item A validação dos dados obrigatórios do projeto pertence a \texttt{cadastrarProjeto(dadosProjeto)}.
+\end{itemize}
+
+\subsection{Contrato de Operação 03 - cadastrarEtapasProjeto}
+Autor: Pedro Henrique Gurski (GRR20224759)\\
+
+
+\subsubsection{Operação}
+\texttt{cadastrarEtapasProjeto(projeto, etapas)}
+
+\subsubsection{Referências cruzadas}
+ECU002 - Cadastrar etapas do desenvolvimento do Projeto; DSS: dss-02-cadastrar-etapas.puml.
+
+\subsubsection{Pré-condições}
+\begin{itemize}
+  \item Direção de Projetos está autenticada.
+  \item \texttt{projeto} identifica um \texttt{Projeto} previamente criado.
+  \item \texttt{etapas} contém uma ou mais etapas com os dados necessários para cadastro.
+\end{itemize}
+
+\subsubsection{Pós-condições}
+\begin{itemize}
+  \item Para cada elemento de \texttt{etapas}, uma instância de \texttt{Etapa} foi criada com seu cronograma e status inicial.
+  \item Cada nova \texttt{Etapa} foi associada ao \texttt{Projeto} indicado; o projeto passa a possuir as etapas cadastradas.
+  \item Não são alterados \texttt{Cliente}, \texttt{Desenvolvedor} ou \texttt{ItemFiscal}.
+\end{itemize}
+
+\subsubsection{Anotações}
+\begin{itemize}
+  \item Se faltar campo obrigatório em alguma etapa, o sistema informa o erro e retorna ao cadastro preservando os dados; as etapas inválidas não são criadas.
+  \item A atualização posterior de cronograma e status é realizada por \texttt{atualizarCronogramaEtapa(etapa, cronograma, status)}.
+\end{itemize}
+
+\subsection{Contrato de Operação 04 - atualizarCronogramaEtapa}
+Autor: Pedro Henrique Gurski (GRR20224759)\\
+
+
+\subsubsection{Operação}
+\texttt{atualizarCronogramaEtapa(etapa, cronograma, status)}
+
+\subsubsection{Referências cruzadas}
+ECU002 - Cadastrar etapas do desenvolvimento do Projeto; DSS: dss-02-cadastrar-etapas.puml.
+
+\subsubsection{Pré-condições}
+\begin{itemize}
+  \item Direção de Projetos está autenticada.
+  \item \texttt{etapa} identifica uma instância de \texttt{Etapa} já associada a um \texttt{Projeto}.
+  \item \texttt{cronograma} e \texttt{status} informados são válidos.
+\end{itemize}
+
+\subsubsection{Pós-condições}
+\begin{itemize}
+  \item O atributo \texttt{cronograma} da \texttt{Etapa} identificada contém o novo cronograma.
+  \item O atributo \texttt{status} da mesma \texttt{Etapa} contém o novo status.
+  \item A associação entre \texttt{Etapa} e \texttt{Projeto} permanece inalterada; nenhuma nova \texttt{Etapa} é criada.
+\end{itemize}
+
+\subsubsection{Anotações}
+\begin{itemize}
+  \item Se cronograma ou status obrigatório estiver ausente ou inválido, o sistema informa o erro e preserva os valores anteriores da \texttt{Etapa}.
+\end{itemize}
+
+\subsection{Contrato de Operação 05 - adicionarDesenvolvedorProjeto}
+Autor: Ulisses Curvello Ferreira (GRR20223829)\\
+
+
+\subsubsection{Operação}
+\texttt{adicionarDesenvolvedorProjeto(projeto, desenvolvedor, papel)}
+
+\subsubsection{Referências cruzadas}
+ECU003 - Cadastrar Desenvolvedor de algum projeto; DSS: dss-03-adicionar-desenvolvedor.puml.
+
+\subsubsection{Pré-condições}
+\begin{itemize}
+  \item Direção de Projetos está autenticada.
+  \item \texttt{projeto} identifica um \texttt{Projeto} existente.
+  \item \texttt{desenvolvedor} identifica um \texttt{Ecomper} existente e elegível como desenvolvedor.
+\end{itemize}
+
+\subsubsection{Pós-condições}
+\begin{itemize}
+  \item Uma instância de \texttt{Desenvolvedor} (especialização de \texttt{Ecomper}) representa o desenvolvedor associado ao projeto, com \texttt{papel} informado.
+  \item A associação entre \texttt{Projeto} e \texttt{Desenvolvedor} foi criada; o projeto passa a possuir o desenvolvedor vinculado.
+  \item Não é criada uma segunda identidade \texttt{Ecomper} para um desenvolvedor já existente.
+\end{itemize}
+
+\subsubsection{Anotações}
+\begin{itemize}
+  \item Se nenhum desenvolvedor for selecionado, o sistema informa o erro e retorna à tela de associação; nenhuma associação é criada.
+  \item O filtro de seleção considera os usuários presentes no sistema. As horas de atividade são registradas separadamente por \texttt{registrarHorasAtividade(atividade, membro, horas)}.
+\end{itemize}
+
+\subsection{Contrato de Operação 06 - cadastrarAtividade}
+Autor: Ulisses Curvello Ferreira (GRR20223829)\\
+
+
+\subsubsection{Operação}
+\texttt{cadastrarAtividade(dadosAtividade)}
+
+\subsubsection{Referências cruzadas}
+ECU004 - Cadastrar atividade; DSS: dss-04-cadastrar-atividade.puml.
+
+\subsubsection{Pré-condições}
+\begin{itemize}
+  \item O usuário está autenticado no sistema.
+  \item \texttt{dadosAtividade} contém nome, duração, local, objetivo e resumo, além dos participantes requeridos.
+  \item Cada participante informado corresponde a uma pessoa cadastrada como membro (\texttt{Ecomper}).
+\end{itemize}
+
+\subsubsection{Pós-condições}
+\begin{itemize}
+  \item Uma instância de \texttt{Atividade} foi criada com nome, duracao, local, objetivo e resumo informados.
+  \item Para cada membro selecionado, a associação de participação foi criada por meio de uma instância de \texttt{Participante} (especialização de \texttt{Ecomper}), ligada à \texttt{Atividade}.
+  \item A \texttt{Ecomp} passa a possuir a nova \texttt{Atividade}; nenhuma instância de \texttt{RegistroHoras} é criada por esta operação.
+\end{itemize}
+
+\subsubsection{Anotações}
+\begin{itemize}
+  \item Se algum campo obrigatório estiver ausente, o sistema alerta o erro e não cria \texttt{Atividade} nem associações de participação.
+  \item As horas realizadas são registradas posteriormente por \texttt{registrarHorasAtividade(atividade, membro, horas)}.
+\end{itemize}
+
+\subsection{Contrato de Operação 07 - registrarHorasAtividade}
+Autor: Arthur Barreto Godoi (GRR20224377)\\
+
+
+\subsubsection{Operação}
+\texttt{registrarHorasAtividade(atividade, membro, horas)}
+
+\subsubsection{Referências cruzadas}
+ECU004 (extensão); DSS: dss-04-cadastrar-atividade.puml - operação de extensão associada ao cadastro de atividade.
+
+\subsubsection{Pré-condições}
+\begin{itemize}
+  \item O membro está autenticado no sistema e identifica um \texttt{Ecomper} cadastrado.
+  \item \texttt{atividade} identifica uma \texttt{Atividade} existente.
+  \item \texttt{membro} participa da \texttt{Atividade} e \texttt{horas} é uma quantidade positiva válida.
+\end{itemize}
+
+\subsubsection{Pós-condições}
+\begin{itemize}
+  \item Uma instância de \texttt{RegistroHoras} foi criada com a quantidade \texttt{horas} informada.
+  \item O novo \texttt{RegistroHoras} foi associado à \texttt{Atividade} indicada e ao \texttt{membro} que realizou o trabalho.
+  \item As instâncias e associações de \texttt{Atividade}, \texttt{Participante} e \texttt{Projeto} não são alteradas.
+\end{itemize}
+
+\subsubsection{Anotações}
+\begin{itemize}
+  \item Se atividade, membro ou quantidade de horas não satisfizer as pré-condições, a operação não cria \texttt{RegistroHoras} e informa a inconsistência.
+\end{itemize}
+
+\subsection{Contrato de Operação 08 - cadastrarItemFiscal}
+Autor: Arthur Barreto Godoi (GRR20224377)\\
+
+
+\subsubsection{Operação}
+\texttt{cadastrarItemFiscal(projeto, tipo, data, valor)}
+
+\subsubsection{Referências cruzadas}
+ECU005 - Cadastrar notas fiscais e recibos; DSS: dss-05-cadastrar-item-fiscal.puml.
+
+\subsubsection{Pré-condições}
+\begin{itemize}
+  \item Um usuário membro de Adm-Fin está autenticado.
+  \item \texttt{projeto} identifica um \texttt{Projeto} existente.
+  \item \texttt{tipo} é \texttt{nota} ou \texttt{recibo}; \texttt{data} e \texttt{valor} estão informados e são válidos.
+\end{itemize}
+
+\subsubsection{Pós-condições}
+\begin{itemize}
+  \item Uma instância de \texttt{ItemFiscal} foi criada com \texttt{tipo}, \texttt{data} e \texttt{valor} informados.
+  \item O \texttt{ItemFiscal} foi associado ao \texttt{Projeto} indicado, que passa a possuir esse item fiscal.
+  \item Nenhum outro \texttt{Projeto}, \texttt{Cliente} ou \texttt{Relatorio} é criado ou alterado.
+\end{itemize}
+
+\subsubsection{Anotações}
+\begin{itemize}
+  \item Se qualquer informação obrigatória estiver ausente ou inválida, o sistema alerta o erro e não cria \texttt{ItemFiscal} nem associação.
+\end{itemize}
+
+\subsection{Contrato de Operação 09 - cadastrarMembro}
+Autor: Gabriel Shigueo (GRR20221261)\\
+
+
+\subsubsection{Operação}
+\texttt{cadastrarMembro(dadosMembro)}
+
+\subsubsection{Referências cruzadas}
+ECU006 - Cadastrar membro da Ecomp; DSS: dss-06-cadastrar-membro.puml.
+
+\subsubsection{Pré-condições}
+\begin{itemize}
+  \item O usuário que realiza o cadastro está registrado no sistema.
+  \item \texttt{dadosMembro} contém os dados pessoais, CPF, RG, cargo e diretorias associados ao membro.
+\end{itemize}
+
+\subsubsection{Pós-condições}
+\begin{itemize}
+  \item Uma instância de \texttt{Ecomper} foi criada com os dados pessoais, CPF, email e cargo informados para o novo membro.
+  \item A \texttt{Ecomp} passou a possuir o novo membro; as associações com as diretorias informadas foram registradas.
+  \item O membro pode ser selecionado como participante de \texttt{Atividade}; não são criados \texttt{Projeto} ou \texttt{Desenvolvedor} automaticamente.
+\end{itemize}
+
+\subsubsection{Anotações}
+\begin{itemize}
+  \item Campo obrigatório ausente: o sistema alerta o erro; não cria \texttt{Ecomper} nem associações.
+  \item CPF ou RG inválido: o sistema alerta o erro; não cria \texttt{Ecomper} nem associações.
+\end{itemize}
+
+\subsection{Contrato de Operação 10 - gerarRelatorio}
+Autor: Gabriel Shigueo (GRR20221261)\\
+
+
+\subsubsection{Operação}
+\texttt{gerarRelatorio(tipo, filtros)}
+
+\subsubsection{Referências cruzadas}
+ECU007 - Gerar relatório; DSS: dss-07-gerar-relatorio.puml.
+
+\subsubsection{Pré-condições}
+\begin{itemize}
+  \item O usuário está autenticado no sistema.
+  \item Existem dados de \texttt{Atividade} e \texttt{Projeto} cadastrados.
+  \item \texttt{tipo} corresponde a \texttt{atividades} ou \texttt{prestacaoContas}; \texttt{filtros} contém critérios válidos para o tipo escolhido.
+\end{itemize}
+
+\subsubsection{Pós-condições}
+\begin{itemize}
+  \item Uma instância de \texttt{Relatorio} foi criada com o \texttt{tipo} solicitado, os \texttt{filtros} informados e \texttt{geradoEm} definido para o momento da geração.
+  \item O \texttt{Relatorio} agrega referências aos \texttt{Projeto} e/ou \texttt{Atividade} correspondentes aos filtros e ao tipo solicitado.
+  \item O relatório gerado fica disponível para visualização ou download em PDF; as instâncias de origem não são alteradas.
+\end{itemize}
+
+\subsubsection{Anotações}
+\begin{itemize}
+  \item ECU007 não define fluxos alternativos. O resultado disponibilizado corresponde ao tipo e aos filtros selecionados.
+\end{itemize}
+
+\clearpage\section{Artefato 3 - Diagramas de Interação}
+
+\begin{center}
+\includegraphics[width=0.92\textwidth,keepaspectratio,height=0.85\textheight]{figuras/interacao-01-cadastrarProjeto.png}\\
+{\small Interação 01 - cadastrarProjeto}
+\end{center}
+
+\begin{center}
+\includegraphics[width=0.92\textwidth,keepaspectratio,height=0.85\textheight]{figuras/interacao-02-importarContrato.png}\\
+{\small Interação 02 - importarContrato}
+\end{center}
+
+\begin{center}
+\includegraphics[width=0.92\textwidth,keepaspectratio,height=0.85\textheight]{figuras/interacao-03-cadastrarEtapasProjeto.png}\\
+{\small Interação 03 - cadastrarEtapasProjeto}
+\end{center}
+
+\begin{center}
+\includegraphics[width=0.92\textwidth,keepaspectratio,height=0.85\textheight]{figuras/interacao-04-atualizarCronogramaEtapa.png}\\
+{\small Interação 04 - atualizarCronogramaEtapa}
+\end{center}
+
+\begin{center}
+\includegraphics[width=0.92\textwidth,keepaspectratio,height=0.85\textheight]{figuras/interacao-05-adicionarDesenvolvedorProjeto.png}\\
+{\small Interação 05 - adicionarDesenvolvedorProjeto}
+\end{center}
+
+\begin{center}
+\includegraphics[width=0.92\textwidth,keepaspectratio,height=0.85\textheight]{figuras/interacao-06-cadastrarAtividade.png}\\
+{\small Interação 06 - cadastrarAtividade}
+\end{center}
+
+\begin{center}
+\includegraphics[width=0.92\textwidth,keepaspectratio,height=0.85\textheight]{figuras/interacao-07-registrarHorasAtividade.png}\\
+{\small Interação 07 - registrarHorasAtividade}
+\end{center}
+
+\begin{center}
+\includegraphics[width=0.92\textwidth,keepaspectratio,height=0.85\textheight]{figuras/interacao-08-cadastrarItemFiscal.png}\\
+{\small Interação 08 - cadastrarItemFiscal}
+\end{center}
+
+\begin{center}
+\includegraphics[width=0.92\textwidth,keepaspectratio,height=0.85\textheight]{figuras/interacao-09-cadastrarMembro.png}\\
+{\small Interação 09 - cadastrarMembro}
+\end{center}
+
+\begin{center}
+\includegraphics[width=0.92\textwidth,keepaspectratio,height=0.85\textheight]{figuras/interacao-10-gerarRelatorio.png}\\
+{\small Interação 10 - gerarRelatorio}
+\end{center}
+
+\clearpage\section{Artefato 4 - Diagrama de Classes (Visão de Projeto)}
+
+\begin{center}
+\includegraphics[width=0.92\textwidth,keepaspectratio,height=0.85\textheight]{figuras/diagrama-classes-projeto.png}\\
+{\small Visão de projeto: UI \$\textbackslash\{\}rightarrow\$ Controle \$\textbackslash\{\}rightarrow\$ Domínio \$\textbackslash\{\}rightarrow\$ Persistência}
+\end{center}
+
+\subsection{Diagrama de Classes - Visão de Projeto}
+
+O arquivo \texttt{diagrama-classes-projeto.puml} mostra a implementação organizada em quatro camadas: templates Jinja (UI), blueprints (Controle), modelos persistidos (Domínio) e acesso a dados (Persistência). Os atributos das entidades reproduzem os campos de \texttt{src/models.py}, incluindo chaves primárias e estrangeiras. \texttt{Ecomp} não aparece como classe de projeto: na implementação, a facade é o próprio app Flask.
+
+\subsubsection{Decisões GRASP}
+
+\begin{itemize}
+  \item \textbf{Controller:} cada controller recebe as operações do sistema da área correspondente e coordena os passos do caso de uso. \texttt{ProjetosController} atende as cinco operações de projetos; os demais controllers atendem as operações indicadas no plano.
+  \item \textbf{Creator:} a criação foi atribuída ao objeto que agrega, contém ou registra a associação sempre que isso se aplica. \texttt{Projeto} mantém suas \texttt{Etapa}, \texttt{Desenvolvedor} e \texttt{ItemFiscal}; \texttt{Atividade} mantém seus \texttt{Participante} e \texttt{RegistroHoras}. O controller coordena a construção inicial dos objetos a partir dos dados da tela.
+  \item \textbf{Information Expert:} os modelos de domínio guardam seus próprios dados e relações. \texttt{Projeto} conhece cliente, etapas, desenvolvedores e itens fiscais; \texttt{Atividade} conhece participantes e registros de horas; \texttt{Membro} mantém suas participações, desenvolvimentos e registros. Assim, a lógica que depende dessas informações fica próxima dos dados relevantes.
+  \item \textbf{Low Coupling:} a UI conversa com controllers, e os controllers usam o \texttt{Repositorio} para consultar e persistir; templates não acessam \texttt{db.session} diretamente. As associações entre entidades seguem relações já representadas nos modelos, sem introduzir uma classe raiz \texttt{Ecomp} na aplicação.
+  \item \textbf{High Cohesion:} os controllers são separados por área funcional, e cada modelo representa uma responsabilidade específica. \texttt{Repositorio} concentra operações de persistência apoiadas em Flask-SQLAlchemy (\texttt{db.session}), sem misturar apresentação ou regras de interface.
+\end{itemize}
+
+As multiplicidades indicam as relações do modelo: projeto–etapas, projeto–desenvolvedores por meio de \texttt{Desenvolvedor}, projeto–itens fiscais, atividade–participantes, além das relações de \texttt{Membro} com desenvolvimentos, participações e registros de horas.
+\clearpage\section{Artefato 5 - Implementação}
+
+Software funcionando em Flask + SQLite (fontes em \texttt{src/} no repositório).
+Como executar: \texttt{cd src \&\& pip3 install -r requirements.txt \&\& python3 app.py} $\rightarrow$ \texttt{http://localhost:5000}.
+
+\clearpage
+\section{Artefato 6 - Verificação e Validação dos Diagramas}
+
+Disciplina: Design de Software - CI1163 - 2026-2 (UFPR)
+Data da verificação: 26/11/2026
+
+\subsection{Método}
+
+1. \textbf{Verificação sintática}: todos os 18 diagramas PlantUML compilados com \texttt{plantuml} (v1.2020.02) - 0 erros de sintaxe (\texttt{scripts/render.sh} falha em caso de erro).
+2. \textbf{Verificação de consistência (rastreabilidade)}: grep dos nomes canônicos definidos em \texttt{docs/PLANO.md} em todos os artefatos - cada uma das 10 operações do sistema aparece em: 1 DSS (mensagem), 1 diagrama de interação (título) e 1 contrato de operação. Controladores citados nos diagramas de interação (ProjetosController $\times$5, AtividadesController $\times$2, FiscalController, MembrosController, RelatoriosController) são exatamente os mesmos do diagrama de classes e do código (\texttt{src/blueprints/}).
+3. \textbf{Verificação de qualidade gráfica}: inspeção visual de cada um dos 18 PNGs renderizados - nenhuma sobreposição de elementos em nenhum diagrama. Um problema de poluição gráfica (dependências tracejadas cruzando o diagrama de classes) foi detectado e corrigido (dependências classe-a-classe $\rightarrow$ dependência de pacote \texttt{Controle ..> "Domínio"}).
+4. \textbf{Validação por execução}: o projeto foi implementado e os diagramas validados contra o software funcionando (Flask + SQLite):
+   - Teste integrado fim a fim do app completo (\texttt{src/app.py}): cadastro de membro (CPF válido e inválido), projeto, etapa, atualização de cronograma, desenvolvedor, atividade com participante, registro de horas, item fiscal e geração dos 2 tipos de relatório - todos os fluxos OK, incluindo os fluxos alternativos dos ECUs (campos obrigatórios, CPF inválido/repetido, projeto sem contrato).
+   - Testes unitários por módulo: 18/18 (Projetos) e 32 checks (Atividades/Fiscal/Membros/Relatórios).
+
+\subsection{Ajustes de V\&V aplicados}
+
+\begin{small}\noindent\resizebox{\textwidth}{!}{%
+\begin{tabular}{|l|l|}\hline
+\textbf{Achado} & \textbf{Correção} \\ \hline
+\texttt{registrarHorasAtividade} (ponto de extensão do ECU004) não aparecia em nenhum DSS & Incluído em \texttt{dss-04} via \texttt{ref} do ponto de extensão - rastreabilidade 10/10 fechada \\ \hline
+Falta de \texttt{secret\_key} no app fazia \texttt{flash()} falhar nos POSTs & Corrigido em \texttt{src/app.py} \\ \hline
+Diagrama de classes com dependências tracejadas cruzando o layout & Substituídas por dependência única de pacote \\ \hline
+\end{tabular}}\end{small}
+
+\subsection{Matriz de rastreabilidade}
+
+\begin{small}\noindent\resizebox{\textwidth}{!}{%
+\begin{tabular}{|l|l|l|l|l|l|}\hline
+\textbf{Operação do sistema} & \textbf{ECU} & \textbf{DSS} & \textbf{Interação} & \textbf{Contrato} & \textbf{Implementação} \\ \hline
+cadastrarProjeto & ECU001 & dss-01 & interacao-01 & 01 (GRR20203935) & \texttt{projetos.nova} \\ \hline
+importarContrato & ECU001 & dss-01 & interacao-02 & 02 (GRR20203935) & \texttt{projetos.nova} (upload) \\ \hline
+cadastrarEtapasProjeto & ECU002 & dss-02 & interacao-03 & 03 (GRR20224759) & \texttt{projetos.cadastrar\_etapas} \\ \hline
+atualizarCronogramaEtapa & ECU002 & dss-02 & interacao-04 & 04 (GRR20224759) & \texttt{projetos.atualizar\_cronograma\_etapa} \\ \hline
+adicionarDesenvolvedorProjeto & ECU003 & dss-03 & interacao-05 & 05 (GRR20223829) & \texttt{projetos.adicionar\_desenvolvedor} \\ \hline
+cadastrarAtividade & ECU004 & dss-04 & interacao-06 & 06 (GRR20223829) & \texttt{atividades.nova} \\ \hline
+registrarHorasAtividade & ECU004 (ext.) & dss-04 (ref) & interacao-07 & 07 (GRR20224377) & \texttt{atividades.registrar\_horas} \\ \hline
+cadastrarItemFiscal & ECU005 & dss-05 & interacao-08 & 08 (GRR20224377) & \texttt{fiscal.nova} \\ \hline
+cadastrarMembro & ECU006 & dss-06 & interacao-09 & 09 (GRR20221261) & \texttt{membros.novo} \\ \hline
+gerarRelatorio & ECU007 & dss-07 & interacao-10 & 10 (GRR20221261) & \texttt{relatorios.gerar} \\ \hline
+\end{tabular}}\end{small}
+
+\subsection{Decisões documentadas de projeto}
+
+\begin{itemize}
+  \item \texttt{Ecomp} (conceitual) não vira classe de projeto: a fachada é a aplicação Flask (\texttt{app.py}), conforme nota no diagrama de classes.
+  \item \texttt{Ecomper} (conceitual) é representado por \texttt{Membro}; \texttt{Desenvolvedor} e \texttt{Participante} referenciam \texttt{Membro} (o enunciado modela herança conceitual; na visão de projeto usou-se associação por simplicidade de persistência).
+  \item O enunciado cita RG no fluxo alternativo do ECU006; a implementação valida CPF (dígitos verificadores) e não persiste RG - decisão registrada nos contratos 09.
+\end{itemize}
+\clearpage
+\section{Relatório - Trabalho Prático de Design de Software}
+
+\textbf{Disciplina:} Design de Software - CI1163 - \textbf{2026-2} - UFPR
+\textbf{Tema:} Sistema Ecomp (relatório de atividades e prestação de contas da Ecomp)
+
+\subsection{Equipe}
+
+\begin{small}\noindent\resizebox{\textwidth}{!}{%
+\begin{tabular}{|l|l|l|}\hline
+\textbf{Integrante} & \textbf{GRR} & \textbf{Atribuições} \\ \hline
+Gustavo Gabriel Ripka & GRR20203935 & Contratos 01–02 (cadastrarProjeto, importarContrato); revisão do módulo Projetos \\ \hline
+Pedro Henrique Gurski & GRR20224759 & Contratos 03–04 (cadastrarEtapasProjeto, atualizarCronogramaEtapa) \\ \hline
+Ulisses Curvello Ferreira & GRR20223829 & Contratos 05–06 (adicionarDesenvolvedorProjeto, cadastrarAtividade) \\ \hline
+Arthur Barreto Godoi & GRR20224377 & Contratos 07–08 (registrarHorasAtividade, cadastrarItemFiscal) \\ \hline
+Gabriel Shigueo & GRR20221261 & Contratos 09–10 (cadastrarMembro, gerarRelatorio) \\ \hline
+\end{tabular}}\end{small}
+
+Observação: a equipe foi composta por 5 integrantes conforme autorização do professor (o enunciado prevê até 4).
+
+\subsection{1. Artefatos entregues}
+
+\begin{small}\noindent\resizebox{\textwidth}{!}{%
+\begin{tabular}{|l|l|l|}\hline
+\textbf{Artefato} & \textbf{Local} & \textbf{Pontos (enunciado)} \\ \hline
+1. Diagramas de Sequência de Sistema & \texttt{docs/01-dss/} - 7 diagramas (um por ECU) & 10 \\ \hline
+2. Contratos de Operação & \texttt{docs/02-contratos/} - 10 contratos (2 por integrante) & 10 \\ \hline
+3. Diagramas de Interação & \texttt{docs/03-interacao/} - 10 diagramas (um por operação do sistema) & 30 \\ \hline
+4. Diagrama de Classes - Visão de Projeto & \texttt{docs/04-classes/} & 20 \\ \hline
+5. Implementação & \texttt{src/} - Flask + SQLite & 20 \\ \hline
+6. Verificação e Validação & \texttt{docs/06-verificacao-validacao.md} & 10 \\ \hline
+\end{tabular}}\end{small}
+
+Diagramas em PlantUML (fontes \texttt{.puml} versionados no repositório); renders em PNG no diretório \texttt{diagramas-render/} e incorporados ao PDF de entrega.
+
+\subsection{2. Método de trabalho}
+
+O trabalho foi executado no repositório aberto \textbf{github.com/gg-gustavo/ci1163-sistema-ecomp}, com fluxo de execução até a entrega:
+
+1. \texttt{docs/PLANO.md} como fonte única de nomes canônicos (10 operações do sistema, classes de domínio, arquitetura) - garante que DSS, contratos, diagramas de interação, classes e código falem a mesma língua.
+2. Issues \#1–\#7 como backlog dos artefatos.
+3. Uma branch por artefato/lane (\texttt{artefato/01-dss}, \texttt{artefato/02-contratos}, \texttt{artefato/03-interacao}, \texttt{artefato/04-classes}, \texttt{impl/projetos}, \texttt{impl/atividades-financas}), integradas por Pull Requests revisados.
+4. Reconciliação em \texttt{main}: validação integrada do software, verificação gráfica dos diagramas e fechamento das issues.
+
+\subsection{3. Operações do sistema (espinha dorsal dos artefatos)}
+
+\begin{small}\noindent\resizebox{\textwidth}{!}{%
+\begin{tabular}{|l|l|l|l|}\hline
+\textbf{\#} & \textbf{Operação} & \textbf{ECU} & \textbf{Contrato (autor)} \\ \hline
+1 & \texttt{cadastrarProjeto(dadosProjeto)} & ECU001 & 01 (GRR20203935) \\ \hline
+2 & \texttt{importarContrato(projeto, arquivoPdf)} & ECU001 & 02 (GRR20203935) \\ \hline
+3 & \texttt{cadastrarEtapasProjeto(projeto, etapas)} & ECU002 & 03 (GRR20224759) \\ \hline
+4 & \texttt{atualizarCronogramaEtapa(etapa, cronograma, status)} & ECU002 & 04 (GRR20224759) \\ \hline
+5 & \texttt{adicionarDesenvolvedorProjeto(projeto, desenvolvedor, papel)} & ECU003 & 05 (GRR20223829) \\ \hline
+6 & \texttt{cadastrarAtividade(dadosAtividade)} & ECU004 & 06 (GRR20223829) \\ \hline
+7 & \texttt{registrarHorasAtividade(atividade, membro, horas)} & ECU004 (ext.) & 07 (GRR20224377) \\ \hline
+8 & \texttt{cadastrarItemFiscal(projeto, tipo, data, valor)} & ECU005 & 08 (GRR20224377) \\ \hline
+9 & \texttt{cadastrarMembro(dadosMembro)} & ECU006 & 09 (GRR20221261) \\ \hline
+10 & \texttt{gerarRelatorio(tipo, filtros)} & ECU007 & 10 (GRR20221261) \\ \hline
+\end{tabular}}\end{small}
+
+\subsection{4. Implementação}
+
+Aplicação web \textbf{Flask + SQLAlchemy (SQLite)}, em camadas (GRASP): UI (templates Jinja) $\rightarrow$ Controladores (blueprints por área) $\rightarrow$ Domínio (\texttt{models.py}) $\rightarrow$ Persistência (\texttt{db.session}).
+
+Funcionalidades (todas validadas por execução):
+\begin{itemize}
+  \item Cadastro de projetos com cliente, datas, descrição e \textbf{upload do contrato em PDF} (ECU001), com fluxos alternativos (campos obrigatórios; projeto sem contrato).
+  \item Cadastro e atualização de \textbf{etapas/cronograma/status} por projeto (ECU002).
+  \item \textbf{Desenvolvedores} vinculados a projetos com papel, a partir dos membros cadastrados (ECU003).
+  \item Cadastro de \textbf{atividades} com participantes (somente membros) e \textbf{registro de horas} por membro (ECU004 + ponto de extensão).
+  \item \textbf{Notas fiscais e recibos} vinculados a projetos (ECU005).
+  \item Cadastro de \textbf{membros} com validação de CPF (dígitos verificadores), cargo e diretoria (ECU006).
+  \item \textbf{Relatórios} de atividades (horas por membro, com filtro de período) e de prestação de contas (itens fiscais por projeto, totais), persistidos e reexibíveis (ECU007).
+\end{itemize}
+
+Como executar: \texttt{cd src \&\& pip3 install -r requirements.txt \&\& python3 app.py} $\rightarrow$ http://localhost:5000
+
+\subsection{5. Verificação e validação}
+
+Resumo em \texttt{docs/06-verificacao-validacao.md}; destaques:
+\begin{itemize}
+  \item 18 diagramas compilados sem erro e inspecionados um a um - \textbf{nenhum elemento sobreposto};
+  \item rastreabilidade completa 10/10: cada operação tem DSS, diagrama de interação, contrato e rota correspondente;
+  \item testes integrados fim a fim do software (incluindo fluxos alternativos dos ECUs) e testes por módulo (18 + 32 verificações);
+  \item ajustes aplicados após o V\&V: ponto de extensão do ECU004 incluído no DSS, \texttt{secret\_key} do app, dependência de pacote no diagrama de classes.
+\end{itemize}
+
+\subsection{6. Entrega}
+
+\begin{itemize}
+  \item \textbf{PDF:} \texttt{GRR20203935 GRR20224759 GRR20223829 GRR20224377 GRR20221261.pdf}
+  \item \textbf{Fontes:} \texttt{GRR20203935 GRR20224759 GRR20223829 GRR20224377 GRR20221261.tar.gz}
+\end{itemize}
+
+\vfill
+{\small\centering Equipe: GRR20203935 GRR20224759 GRR20223829 GRR20224377 GRR20221261\par}
+\end{document}
