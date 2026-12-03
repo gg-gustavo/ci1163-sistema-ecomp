@@ -18,6 +18,15 @@
   <label for="resumo">Resumo *</label>
   <textarea id="resumo" name="resumo" rows="3" required>{{ dados.resumo or '' }}</textarea>
 
+  <label for="periodo_inicio">Período de realização — início (opcional)</label>
+  <input id="periodo_inicio" name="periodo_inicio" type="date" value="{{ dados.periodo_inicio or '' }}">
+
+  <label for="periodo_fim">Período de realização — fim (opcional)</label>
+  <input id="periodo_fim" name="periodo_fim" type="date" value="{{ dados.periodo_fim or '' }}">
+
+  <label for="edital_comunicacao">Edital de comunicação (opcional)</label>
+  <input id="edital_comunicacao" name="edital_comunicacao" value="{{ dados.edital_comunicacao or '' }}">
+
   <label for="participantes">Participantes (somente membros cadastrados)</label>
   <select id="participantes" name="participantes" multiple size="6">
     {% for membro in membros %}

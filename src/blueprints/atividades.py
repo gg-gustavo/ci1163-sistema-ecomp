@@ -1,4 +1,6 @@
 """Blueprint do módulo ATIVIDADES (ECU004, operações 6 e 7)."""
+from datetime import datetime
+
 from flask import Blueprint, flash, redirect, render_template, request, url_for
 
 from models import Atividade, Membro, Participante, RegistroHoras, db
@@ -6,6 +8,17 @@ from models import Atividade, Membro, Participante, RegistroHoras, db
 bp = Blueprint("atividades", __name__)
 
 CAMPOS_OBRIGATORIOS = ["nome", "duracao", "local", "objetivo", "resumo"]
+CAMPOS_OPCIONAIS = ["periodo_inicio", "periodo_fim", "edital_comunicacao"]
+
+
+def _parse_data(valor):
+    """Converte 'AAAA-MM-DD' em date; retorna None se vazio ou inválido."""
+    if not valor:
+        return None
+    try:
+        return datetime.strptime(valor, "%Y-%m-%d").date()
+    except ValueError:
+        return None
 
 
 @bp.route("/")
@@ -20,6 +33,8 @@ def nova():
 
     if request.method == "POST":
         dados = {campo: request.form.get(campo, "").strip() for campo in CAMPOS_OBRIGATORIOS}
+        opcionais = {campo: request.form.get(campo, "").strip() for campo in CAMPOS_OPCIONAIS}
+        dados.update(opcionais)
         participantes_ids = request.form.getlist("participantes")
 
         faltando = [campo for campo in CAMPOS_OBRIGATORIOS if not dados[campo]]
@@ -32,10 +47,39 @@ def nova():
                 participantes_ids=participantes_ids,
             )
 
+        periodo_inicio = _parse_data(opcionais["periodo_inicio"])
+        periodo_fim = _parse_data(opcionais["periodo_fim"])
+        if opcionais["periodo_inicio"] and periodo_inicio is None:
+            flash("Data de início do período inválida.", "error")
+            return render_template(
+                "atividades/form.html",
+                membros=membros,
+                dados=dados,
+                participantes_ids=participantes_ids,
+            )
+        if opcionais["periodo_fim"] and periodo_fim is None:
+            flash("Data de fim do período inválida.", "error")
+            return render_template(
+                "atividades/form.html",
+                membros=membros,
+                dados=dados,
+                participantes_ids=participantes_ids,
+            )
+        if periodo_inicio and periodo_fim and periodo_inicio > periodo_fim:
+            flash("O início do período deve ser anterior ao fim.", "error")
+            return render_template(
+                "atividades/form.html",
+                membros=membros,
+                dados=dados,
+                participantes_ids=participantes_ids,
+            )
+
+        # Valida TODOS os participantes: nenhum id inexistente é descartado em silêncio.
         membros_validos = {str(m.id): m for m in membros}
-        ids_validos = [pid for pid in participantes_ids if pid in membros_validos]
-        if participantes_ids and not ids_validos:
-            flash("Selecione apenas membros cadastrados como participantes.", "error")
+        invalidos = [pid for pid in participantes_ids if pid not in membros_validos]
+        if invalidos:
+            rotulos = ", ".join(f"id {pid}" for pid in invalidos)
+            flash(f"Participante(s) inválido(s): {rotulos}", "error")
             return render_template(
                 "atividades/form.html",
                 membros=membros,
@@ -49,8 +93,11 @@ def nova():
             local=dados["local"],
             objetivo=dados["objetivo"],
             resumo=dados["resumo"],
+            periodo_inicio=periodo_inicio,
+            periodo_fim=periodo_fim,
+            edital_comunicacao=opcionais["edital_comunicacao"] or None,
         )
-        for pid in ids_validos:
+        for pid in participantes_ids:
             atividade.participantes.append(Participante(membro=membros_validos[pid]))
 
         db.session.add(atividade)
@@ -83,6 +130,13 @@ def registrar_horas(atividade_id):
 
     if not membro:
         flash("Selecione um membro cadastrado.", "error")
+        return redirect(url_for("atividades.detalhe", atividade_id=atividade.id))
+
+    # ECU004 (ponto de extensão): horas atribuídas ao membro que realizou a
+    # tarefa, que deve ser participante da atividade (Contrato 07 / Interação 07).
+    participa = any(p.membro_id == membro.id for p in atividade.participantes)
+    if not participa:
+        flash("O membro selecionado não é participante desta atividade.", "error")
         return redirect(url_for("atividades.detalhe", atividade_id=atividade.id))
 
     if horas is None or horas <= 0:

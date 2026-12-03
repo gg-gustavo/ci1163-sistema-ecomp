@@ -83,5 +83,10 @@
   {% endif %}
 {% endif %}
 
-<p><a class="btn" href="{{ url_for('relatorios.index') }}">Voltar aos relatórios</a></p>
+<p>
+  <a class="btn" href="{{ url_for('relatorios.index') }}">Voltar aos relatórios</a>
+  {% if relatorio.caminho_pdf %}
+  <a class="btn" href="{{ url_for('relatorios.pdf', relatorio_id=relatorio.id) }}">Baixar PDF</a>
+  {% endif %}
+</p>
 {% endblock %}

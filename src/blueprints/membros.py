@@ -7,7 +7,7 @@ from models import Membro, db
 
 bp = Blueprint("membros", __name__)
 
-CAMPOS_OBRIGATORIOS = ["nome", "cpf", "email", "cargo", "diretoria"]
+CAMPOS_OBRIGATORIOS = ["nome", "cpf", "rg", "email", "cargo", "diretoria"]
 
 
 def apenas_digitos(valor):
@@ -58,6 +58,7 @@ def novo():
             Membro(
                 nome=dados["nome"],
                 cpf=cpf_normalizado,
+                rg=dados["rg"],
                 email=dados["email"],
                 cargo=dados["cargo"],
                 diretoria=dados["diretoria"],

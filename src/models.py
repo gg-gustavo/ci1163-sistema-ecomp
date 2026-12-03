@@ -47,11 +47,12 @@ class Etapa(db.Model):
 
 
 class Membro(db.Model):
-    """Ecomper: nome, cpf, email, cargo (ECU006)."""
+    """Ecomper: nome, cpf, rg, email, cargo (ECU006)."""
     __tablename__ = "membros"
     id = db.Column(db.Integer, primary_key=True)
     nome = db.Column(db.String(120), nullable=False)
     cpf = db.Column(db.String(14), nullable=False, unique=True)
+    rg = db.Column(db.String(20))
     email = db.Column(db.String(120))
     cargo = db.Column(db.String(60))
     diretoria = db.Column(db.String(60))
@@ -67,6 +68,8 @@ class Desenvolvedor(db.Model):
     membro_id = db.Column(db.Integer, db.ForeignKey("membros.id"), nullable=False)
     projeto_id = db.Column(db.Integer, db.ForeignKey("projetos.id"), nullable=False)
     papel = db.Column(db.String(60))
+    __table_args__ = (db.UniqueConstraint("membro_id", "projeto_id",
+                                          name="uq_desenvolvedor_membro_projeto"),)
 
     membro = db.relationship("Membro", back_populates="desenvolvimentos")
     projeto = db.relationship("Projeto", back_populates="desenvolvedores")
@@ -80,6 +83,9 @@ class Atividade(db.Model):
     local = db.Column(db.String(120))
     objetivo = db.Column(db.Text)
     resumo = db.Column(db.Text)
+    periodo_inicio = db.Column(db.Date)          # período de realização (descrição do sistema)
+    periodo_fim = db.Column(db.Date)
+    edital_comunicacao = db.Column(db.String(255))  # edital de comunicação da atividade
 
     participantes = db.relationship("Participante", back_populates="atividade", cascade="all, delete-orphan")
     registros_horas = db.relationship("RegistroHoras", back_populates="atividade", cascade="all, delete-orphan")
@@ -96,10 +102,11 @@ class Participante(db.Model):
 
 
 class RegistroHoras(db.Model):
-    """Ponto de extensão do ECU004: horas registradas em atividade, atribuídas ao membro."""
+    """Horas registradas: em atividade (ECU004 ext.) ou no projeto (ECU003 ext.)."""
     __tablename__ = "registros_horas"
     id = db.Column(db.Integer, primary_key=True)
-    atividade_id = db.Column(db.Integer, db.ForeignKey("atividades.id"), nullable=False)
+    atividade_id = db.Column(db.Integer, db.ForeignKey("atividades.id"), nullable=True)
+    projeto_id = db.Column(db.Integer, db.ForeignKey("projetos.id"), nullable=True)
     membro_id = db.Column(db.Integer, db.ForeignKey("membros.id"), nullable=False)
     horas = db.Column(db.Float, nullable=False)
     registrado_em = db.Column(db.DateTime, default=datetime.utcnow)
