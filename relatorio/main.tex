@@ -452,20 +452,46 @@ Data da verificação: 26/11/2026
 
 1. \textbf{Verificação sintática}: todos os 18 diagramas PlantUML compilados com \texttt{plantuml} (v1.2020.02) - 0 erros de sintaxe (\texttt{scripts/render.sh} falha em caso de erro).
 2. \textbf{Verificação de consistência (rastreabilidade)}: grep dos nomes canônicos definidos em \texttt{docs/PLANO.md} em todos os artefatos - cada uma das 10 operações do sistema aparece em: 1 DSS (mensagem), 1 diagrama de interação (título) e 1 contrato de operação. Controladores citados nos diagramas de interação (ProjetosController $\times$5, AtividadesController $\times$2, FiscalController, MembrosController, RelatoriosController) são exatamente os mesmos do diagrama de classes e do código (\texttt{src/blueprints/}).
-3. \textbf{Verificação de qualidade gráfica}: inspeção visual de cada um dos 18 PNGs renderizados - nenhuma sobreposição de elementos em nenhum diagrama. Um problema de poluição gráfica (dependências tracejadas cruzando o diagrama de classes) foi detectado e corrigido (dependências classe-a-classe $\rightarrow$ dependência de pacote \texttt{Controle ..> "Domínio"}).
-4. \textbf{Validação por execução}: o projeto foi implementado e os diagramas validados contra o software funcionando (Flask + SQLite):
-   - Teste integrado fim a fim do app completo (\texttt{src/app.py}): cadastro de membro (CPF válido e inválido), projeto, etapa, atualização de cronograma, desenvolvedor, atividade com participante, registro de horas, item fiscal e geração dos 2 tipos de relatório - todos os fluxos OK, incluindo os fluxos alternativos dos ECUs (campos obrigatórios, CPF inválido/repetido, projeto sem contrato).
-   - Testes unitários por módulo: 18/18 (Projetos) e 32 checks (Atividades/Fiscal/Membros/Relatórios).
+3. \textbf{Verificação de qualidade gráfica}: inspeção visual de cada um dos 18 PNGs renderizados — nenhuma sobreposição de elementos em nenhum diagrama. Problemas de poluição gráfica no diagrama de classes (dependências tracejadas cruzando o diagrama) foram detectados e corrigidos em 2 rodadas.
+4. \textbf{Validação por execução}: suíte de testes \textbf{\texttt{src/tests/test\_ecomp\_app.py} (26 testes)} incluída no repositório/executável (\texttt{cd src \&\& python3 -m unittest discover -s tests}), cobrindo os fluxos básicos, os fluxos alternativos dos ECUs e os pontos de extensão contra o app completo (banco SQLite temporário):
+   - ECU001: cadastro com \textbf{cliente novo inline} (bloqueio de banco vazio resolvido), cliente existente, erro sem cliente, campos obrigatórios com dados preservados, upload do contrato e \textbf{importação posterior} (\texttt{importarContrato}, passos 2–3 do fluxo).
+   - ECU002: cadastro de etapa, \textbf{rejeição de status inválido} e atualização de cronograma.
+   - ECU003: desenvolvedor vinculado, \textbf{rejeição de duplicado no mesmo projeto} (unique + validação), rejeição sem membro e \textbf{horas no projeto pelo desenvolvedor} (ponto de extensão; não-desenvolvedor rejeitado).
+   - ECU004: atividade com \textbf{período de realização e edital de comunicação}, \textbf{participante inexistente rejeitado sem cadastro parcial}, horas por participante e \textbf{rejeição de horas por não-participante} (Contrato 07).
+   - ECU005: nota e recibo; campo obrigatório faltante.
+   - ECU006: membro com \textbf{RG}, rejeição sem RG, CPF inválido e CPF em falta.
+   - ECU007: os dois relatórios com \textbf{PDF real gerado (fpdf2)}, \texttt{caminho\_pdf} persistido e download (\texttt{/relatorios/<id>/pdf} respondendo \texttt{\%PDF}).
 
 \subsection{Ajustes de V\&V aplicados}
 
 \begin{small}\noindent\resizebox{\textwidth}{!}{%
 \begin{tabular}{|l|l|}\hline
 \textbf{Achado} & \textbf{Correção} \\ \hline
-\texttt{registrarHorasAtividade} (ponto de extensão do ECU004) não aparecia em nenhum DSS & Incluído em \texttt{dss-04} via \texttt{ref} do ponto de extensão - rastreabilidade 10/10 fechada \\ \hline
+\texttt{registrarHorasAtividade} (ponto de extensão do ECU004) não aparecia em nenhum DSS & Incluído em \texttt{dss-04} via \texttt{ref} do ponto de extensão — rastreabilidade 10/10 fechada \\ \hline
 Falta de \texttt{secret\_key} no app fazia \texttt{flash()} falhar nos POSTs & Corrigido em \texttt{src/app.py} \\ \hline
-Diagrama de classes com dependências tracejadas cruzando o layout & Substituídas por dependência única de pacote \\ \hline
+Diagrama de classes com dependências tracejadas cruzando o layout & Substituídas por dependências de pacote (UI/Controle $\rightarrow$ Domínio/Persistência) \\ \hline
+\textbf{Banco vazio sem cliente} impedia cadastrar o primeiro projeto (bloqueio da demo) & Cadastro inline de cliente no formulário de projeto — alinhado ao Contrato 01 ("se o cliente foi informado como novo, a instância de \texttt{Cliente} foi criada") \\ \hline
+Relatório não era disponibilizado em PDF (ECU007/Contrato 10) & Geração real de PDF (fpdf2), arquivo persistido e rota de download \\ \hline
+Horas aceitas para membro que não participava da atividade & Rejeição com erro — alinhado à pré-condição do Contrato 07 \\ \hline
+Horas aceitas para membro não desenvolvedor do projeto & Rejeição com erro (extensão do ECU003) \\ \hline
+Desenvolvedor duplicado no mesmo projeto era aceito & Unique constraint (membro, projeto) + validação com flash \\ \hline
+Participante inexistente era descartado em silêncio & Cadastro da atividade é rejeitado por completo com flash do id inválido \\ \hline
+\texttt{cadastrarEtapasProjeto} não validava o status & Whitelist planejada/em andamento/concluída \\ \hline
+Enunciado cita RG (ECU006) & Campo RG adicionado ao cadastro e à validação \\ \hline
+Enunciado cita período de realização e edital de comunicação (atividade) & Campos \texttt{periodo\_inicio}/\texttt{periodo\_fim}/\texttt{edital\_comunicacao} em \texttt{Atividade} \\ \hline
+Enunciado cita horas no projeto (extensão ECU003) & \texttt{RegistroHoras.projeto\_id} + rota por projeto \\ \hline
 \end{tabular}}\end{small}
+
+\subsection{Mapeamento código -> diagrama de classes}
+
+A visão de projeto é implementada em Flask com correspondência funcional: os \textbf{controladores} do diagrama (\texttt{ProjetosController} etc.) correspondem aos \textbf{blueprints} de mesmo nome em \texttt{src/blueprints/}, com um método por operação do sistema (mesmas assinaturas lógicas); o \textbf{\texttt{Repositorio}} (\texttt{<<db.session>>}) corresponde a \texttt{db.session} do Flask-SQLAlchemy; as \textbf{classes de domínio} são os modelos de \texttt{src/models.py} (mesmos atributos do diagrama, que também registra chaves primárias e estrangeiras geradas pelo ORM). A lógica dos métodos de controle reside nas funções de rota correspondentes a cada operação — a tabela de rastreabilidade da seção 5 liga cada operação do sistema à sua rota.
+
+\subsection{Suposições de projeto}
+
+\begin{itemize}
+  \item \textbf{Ator conectado} (pré-condição de todos os ECUs): o sistema não implementa autenticação; todas as telas estão acessíveis a um usuário "conectado" por padrão — suposição declarada e coberta pelos fluxos testados.
+  \item A tela de cadastro de projeto incorpora os passos 2–3 do ECU001 (upload/importação do contrato) em um único formulário, com importação posterior também disponível na tela do projeto quando o contrato não foi enviado.
+\end{itemize}
 
 \subsection{Matriz de rastreabilidade}
 
@@ -489,7 +515,7 @@ gerarRelatorio & ECU007 & dss-07 & interacao-10 & 10 (GRR20221261) & \texttt{rel
 \begin{itemize}
   \item \texttt{Ecomp} (conceitual) não vira classe de projeto: a fachada é a aplicação Flask (\texttt{app.py}), conforme nota no diagrama de classes.
   \item \texttt{Ecomper} (conceitual) é representado por \texttt{Membro}; \texttt{Desenvolvedor} e \texttt{Participante} referenciam \texttt{Membro} (o enunciado modela herança conceitual; na visão de projeto usou-se associação por simplicidade de persistência).
-  \item O enunciado cita RG no fluxo alternativo do ECU006; a implementação valida CPF (dígitos verificadores) e não persiste RG - decisão registrada nos contratos 09.
+  \item O enunciado cita CPF/RG no fluxo alternativo do ECU006; a implementação valida o CPF (dígitos verificadores) e exige a presença do RG no cadastro, que é persistido em \texttt{Membro.rg} (Contrato 09).
 \end{itemize}
 \clearpage
 \section{Relatório - Trabalho Prático de Design de Software}
@@ -556,15 +582,16 @@ O trabalho foi executado no repositório aberto \textbf{github.com/gg-gustavo/ci
 
 Aplicação web \textbf{Flask + SQLAlchemy (SQLite)}, em camadas (GRASP): UI (templates Jinja) $\rightarrow$ Controladores (blueprints por área) $\rightarrow$ Domínio (\texttt{models.py}) $\rightarrow$ Persistência (\texttt{db.session}).
 
-Funcionalidades (todas validadas por execução):
+Funcionalidades (todas validadas pela suíte de testes \texttt{src/tests/test\_ecomp\_app.py}, 26 testes):
 \begin{itemize}
-  \item Cadastro de projetos com cliente, datas, descrição e \textbf{upload do contrato em PDF} (ECU001), com fluxos alternativos (campos obrigatórios; projeto sem contrato).
-  \item Cadastro e atualização de \textbf{etapas/cronograma/status} por projeto (ECU002).
-  \item \textbf{Desenvolvedores} vinculados a projetos com papel, a partir dos membros cadastrados (ECU003).
-  \item Cadastro de \textbf{atividades} com participantes (somente membros) e \textbf{registro de horas} por membro (ECU004 + ponto de extensão).
-  \item \textbf{Notas fiscais e recibos} vinculados a projetos (ECU005).
-  \item Cadastro de \textbf{membros} com validação de CPF (dígitos verificadores), cargo e diretoria (ECU006).
-  \item \textbf{Relatórios} de atividades (horas por membro, com filtro de período) e de prestação de contas (itens fiscais por projeto, totais), persistidos e reexibíveis (ECU007).
+  \item Cadastro de projetos com cliente, datas, descrição e \textbf{upload do contrato em PDF} (ECU001), com \textbf{cadastro inline do cliente} no mesmo formulário e \textbf{importação posterior} do contrato na tela do projeto; fluxos alternativos cobertos (campos obrigatórios; projeto sem contrato).
+  \item Cadastro e atualização de \textbf{etapas/cronograma/status} por projeto, com validação de status (ECU002).
+  \item \textbf{Desenvolvedores} vinculados a projetos com papel, a partir dos membros cadastrados, sem duplicados no mesmo projeto (ECU003).
+  \item \textbf{Horas no projeto} registradas pelo desenvolvedor vinculado (ponto de extensão do ECU003).
+  \item Cadastro de \textbf{atividades} com \textbf{período de realização, edital de comunicação}, local, objetivo, resumo e participantes (somente membros, com rejeição explícita de id inválido), e \textbf{registro de horas} restrito a participantes (ECU004 + ponto de extensão).
+  \item \textbf{Notas fiscais e recibos} de compras e pagamentos vinculados a projetos (ECU005).
+  \item Cadastro de \textbf{membros} com validação de CPF (dígitos verificadores), \textbf{RG}, cargo e diretoria (ECU006).
+  \item \textbf{Relatórios} de atividades (horas por membro, com filtro de período) e de prestação de contas (itens fiscais por projeto, totais), \textbf{disponibilizados em PDF} (arquivo gerado e baixável) e persistidos (ECU007).
 \end{itemize}
 
 Como executar: \texttt{cd src \&\& pip3 install -r requirements.txt \&\& python3 app.py} $\rightarrow$ http://localhost:5000
@@ -575,8 +602,10 @@ Resumo em \texttt{docs/06-verificacao-validacao.md}; destaques:
 \begin{itemize}
   \item 18 diagramas compilados sem erro e inspecionados um a um - \textbf{nenhum elemento sobreposto};
   \item rastreabilidade completa 10/10: cada operação tem DSS, diagrama de interação, contrato e rota correspondente;
-  \item testes integrados fim a fim do software (incluindo fluxos alternativos dos ECUs) e testes por módulo (18 + 32 verificações);
-  \item ajustes aplicados após o V\&V: ponto de extensão do ECU004 incluído no DSS, \texttt{secret\_key} do app, dependência de pacote no diagrama de classes.
+  \item \textbf{suíte de testes incluída no repositório} (\texttt{src/tests/test\_ecomp\_app.py}, 26 testes) cobrindo fluxos básicos, alternativos e pontos de extensão dos ECUs;
+  \item correspondência entre visão de projeto e código documentada no V\&V (controllers = blueprints, \texttt{Repositorio} = \texttt{db.session}, domínio = \texttt{models.py});
+  \item suposições declaradas: sem autenticação (ator "conectado" por padrão) e upload/importação do contrato em formulário único com importação posterior disponível;
+  \item ajustes aplicados após o V\&V: cliente inline, PDF real dos relatórios, validações de participante/duplicado/status, RG, período/edital e horas por projeto.
 \end{itemize}
 
 \subsection{6. Entrega}

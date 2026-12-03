@@ -76,6 +76,7 @@ package "Domínio" as Dominio {
       id: Integer
       nome: String(120)
       cpf: String(14)
+      rg: String(20)
       email: String(120)
       cargo: String(60)
       diretoria: String(60)
@@ -87,6 +88,9 @@ package "Domínio" as Dominio {
       local: String(120)
       objetivo: Text
       resumo: Text
+      periodo_inicio: Date
+      periodo_fim: Date
+      edital_comunicacao: String(255)
     }
     class Participante <<entity>> {
       id: Integer
@@ -97,6 +101,7 @@ package "Domínio" as Dominio {
       id: Integer
       atividade_id: Integer
       membro_id: Integer
+      projeto_id: Integer
       horas: Float
       registrado_em: DateTime
     }

@@ -29,7 +29,21 @@ def create_app(db_uri=None):
 
     @app.route("/")
     def home():
-        return render_template("base.html")
+        from models import (Atividade, ItemFiscal, Membro, Projeto, Relatorio)
+        with app.app_context():
+            painel = [
+                ("Projetos", "/projetos/", "projetos com etapas e desenvolvedores",
+                 Projeto.query.count()),
+                ("Atividades", "/atividades/", "atividades com participantes e horas",
+                 Atividade.query.count()),
+                ("Notas e Recibos", "/fiscal/", "itens fiscais vinculados a projetos",
+                 ItemFiscal.query.count()),
+                ("Membros", "/membros/", "membros da Ecomp (Ecomper)",
+                 Membro.query.count()),
+                ("Relatórios", "/relatorios/", "atividades e prestação de contas",
+                 Relatorio.query.count()),
+            ]
+        return render_template("home.html", painel=painel)
 
     with app.app_context():
         db.create_all()

@@ -56,14 +56,15 @@ O trabalho foi executado no repositório aberto **github.com/gg-gustavo/ci1163-s
 
 Aplicação web **Flask + SQLAlchemy (SQLite)**, em camadas (GRASP): UI (templates Jinja) → Controladores (blueprints por área) → Domínio (`models.py`) → Persistência (`db.session`).
 
-Funcionalidades (todas validadas por execução):
-- Cadastro de projetos com cliente, datas, descrição e **upload do contrato em PDF** (ECU001), com fluxos alternativos (campos obrigatórios; projeto sem contrato).
-- Cadastro e atualização de **etapas/cronograma/status** por projeto (ECU002).
-- **Desenvolvedores** vinculados a projetos com papel, a partir dos membros cadastrados (ECU003).
-- Cadastro de **atividades** com participantes (somente membros) e **registro de horas** por membro (ECU004 + ponto de extensão).
-- **Notas fiscais e recibos** vinculados a projetos (ECU005).
-- Cadastro de **membros** com validação de CPF (dígitos verificadores), cargo e diretoria (ECU006).
-- **Relatórios** de atividades (horas por membro, com filtro de período) e de prestação de contas (itens fiscais por projeto, totais), persistidos e reexibíveis (ECU007).
+Funcionalidades (todas validadas pela suíte de testes `src/tests/test_ecomp_app.py`, 26 testes):
+- Cadastro de projetos com cliente, datas, descrição e **upload do contrato em PDF** (ECU001), com **cadastro inline do cliente** no mesmo formulário e **importação posterior** do contrato na tela do projeto; fluxos alternativos cobertos (campos obrigatórios; projeto sem contrato).
+- Cadastro e atualização de **etapas/cronograma/status** por projeto, com validação de status (ECU002).
+- **Desenvolvedores** vinculados a projetos com papel, a partir dos membros cadastrados, sem duplicados no mesmo projeto (ECU003).
+- **Horas no projeto** registradas pelo desenvolvedor vinculado (ponto de extensão do ECU003).
+- Cadastro de **atividades** com **período de realização, edital de comunicação**, local, objetivo, resumo e participantes (somente membros, com rejeição explícita de id inválido), e **registro de horas** restrito a participantes (ECU004 + ponto de extensão).
+- **Notas fiscais e recibos** de compras e pagamentos vinculados a projetos (ECU005).
+- Cadastro de **membros** com validação de CPF (dígitos verificadores), **RG**, cargo e diretoria (ECU006).
+- **Relatórios** de atividades (horas por membro, com filtro de período) e de prestação de contas (itens fiscais por projeto, totais), **disponibilizados em PDF** (arquivo gerado e baixável) e persistidos (ECU007).
 
 Como executar: `cd src && pip3 install -r requirements.txt && python3 app.py` → http://localhost:5000
 
@@ -72,8 +73,10 @@ Como executar: `cd src && pip3 install -r requirements.txt && python3 app.py` �
 Resumo em `docs/06-verificacao-validacao.md`; destaques:
 - 18 diagramas compilados sem erro e inspecionados um a um - **nenhum elemento sobreposto**;
 - rastreabilidade completa 10/10: cada operação tem DSS, diagrama de interação, contrato e rota correspondente;
-- testes integrados fim a fim do software (incluindo fluxos alternativos dos ECUs) e testes por módulo (18 + 32 verificações);
-- ajustes aplicados após o V&V: ponto de extensão do ECU004 incluído no DSS, `secret_key` do app, dependência de pacote no diagrama de classes.
+- **suíte de testes incluída no repositório** (`src/tests/test_ecomp_app.py`, 26 testes) cobrindo fluxos básicos, alternativos e pontos de extensão dos ECUs;
+- correspondência entre visão de projeto e código documentada no V&V (controllers = blueprints, `Repositorio` = `db.session`, domínio = `models.py`);
+- suposições declaradas: sem autenticação (ator "conectado" por padrão) e upload/importação do contrato em formulário único com importação posterior disponível;
+- ajustes aplicados após o V&V: cliente inline, PDF real dos relatórios, validações de participante/duplicado/status, RG, período/edital e horas por projeto.
 
 ## 6. Entrega
 

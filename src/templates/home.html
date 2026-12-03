@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block content %}
+<h1 style="color:#1d3557;margin-top:0">Sistema Ecomp</h1>
+<p style="color:#555">Relatório de atividades e prestação de contas da Ecomp. Comece por um dos módulos abaixo.</p>
+
+<div style="display:flex;flex-wrap:wrap;gap:1rem;margin-top:1.2rem">
+  {% for titulo, url, descricao, contagem in painel %}
+  <a href="{{ url }}" style="flex:1 1 200px;min-width:200px;border:1px solid #ccc;border-radius:8px;padding:1rem;text-decoration:none;color:#1a1a1a;background:#f8f9fa">
+    <div style="font-size:1.05rem;font-weight:700;color:#1d3557">{{ titulo }}</div>
+    <div style="font-size:2rem;font-weight:800;color:#457b9d">{{ contagem }}</div>
+    <div style="font-size:.85rem;color:#666">{{ descricao }}</div>
+  </a>
+  {% endfor %}
+</div>
+
+<div style="margin-top:1.5rem;background:#f1faee;border:1px solid #a8dadc;border-radius:8px;padding:1rem">
+  <strong>Fluxo sugerido de cadastro (demonstração)</strong>
+  <ol style="margin:.6rem 0 0">
+    <li>Cadastre um <strong>membro</strong> (com CPF e RG válidos) em Membros.</li>
+    <li>Cadastre um <strong>projeto</strong> em Projetos &mdash; o cliente pode ser informado ali mesmo.</li>
+    <li>Adicione <strong>etapas</strong>, <strong>desenvolvedores</strong> e as <strong>horas no projeto</strong> na tela do projeto.</li>
+    <li>Registre <strong>atividades</strong> (com período, edital e participantes) e as <strong>horas</strong> de cada participante.</li>
+    <li>Lance <strong>notas fiscais e recibos</strong> vinculados ao projeto.</li>
+    <li>Gere os <strong>relatórios</strong> (atividades e prestação de contas) e baixe o PDF.</li>
+  </ol>
+</div>
+{% endblock %}
