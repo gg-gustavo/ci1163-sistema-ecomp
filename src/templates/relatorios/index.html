@@ -28,7 +28,8 @@
       <td>{{ relatorio.id }}</td>
       <td>{{ 'Atividades' if relatorio.tipo == 'atividades' else 'Prestação de contas' }}</td>
       <td>{{ relatorio.gerado_em.strftime('%d/%m/%Y %H:%M') if relatorio.gerado_em else '—' }}</td>
-      <td><a href="{{ url_for('relatorios.visualizar', relatorio_id=relatorio.id) }}">Ver</a></td>
+      <td><a href="{{ url_for('relatorios.visualizar', relatorio_id=relatorio.id) }}">Ver</a>
+        {% if relatorio.caminho_pdf %} | <a href="{{ url_for('relatorios.pdf', relatorio_id=relatorio.id) }}">Baixar PDF</a>{% endif %}</td>
     </tr>
     {% endfor %}
   </tbody>

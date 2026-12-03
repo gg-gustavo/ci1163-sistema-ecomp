@@ -4,7 +4,7 @@
 
 <form method="post" enctype="multipart/form-data" action="{{ url_for('projetos.nova') }}">
   <label for="cliente_id">Cliente *</label>
-  <select id="cliente_id" name="cliente_id" required>
+  <select id="cliente_id" name="cliente_id">
     <option value="">— Selecione —</option>
     {% for cliente in clientes %}
       <option value="{{ cliente.id }}"
@@ -13,6 +13,26 @@
       </option>
     {% endfor %}
   </select>
+
+  <fieldset>
+    <legend>Ou cadastrar novo cliente</legend>
+    <p class="hint">Se preenchido, o novo cliente tem prioridade sobre o cliente selecionado.</p>
+    <label for="novo_cliente_nome">Nome do novo cliente</label>
+    <input type="text" id="novo_cliente_nome" name="novo_cliente_nome"
+           value="{{ form.get('novo_cliente_nome', '') }}">
+    <label for="novo_cliente_email">E-mail</label>
+    <input type="email" id="novo_cliente_email" name="novo_cliente_email"
+           value="{{ form.get('novo_cliente_email', '') }}">
+    <label for="novo_cliente_cpf_cnpj">CPF/CNPJ</label>
+    <input type="text" id="novo_cliente_cpf_cnpj" name="novo_cliente_cpf_cnpj"
+           value="{{ form.get('novo_cliente_cpf_cnpj', '') }}">
+    <label for="novo_cliente_telefone">Telefone</label>
+    <input type="text" id="novo_cliente_telefone" name="novo_cliente_telefone"
+           value="{{ form.get('novo_cliente_telefone', '') }}">
+    <label for="novo_cliente_contato">Contato</label>
+    <input type="text" id="novo_cliente_contato" name="novo_cliente_contato"
+           value="{{ form.get('novo_cliente_contato', '') }}">
+  </fieldset>
 
   <label for="data_inicio">Data de início *</label>
   <input type="date" id="data_inicio" name="data_inicio" required value="{{ form.get('data_inicio', '') }}">

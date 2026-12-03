@@ -6,13 +6,14 @@
 {% if membros %}
 <table>
   <thead>
-    <tr><th>Nome</th><th>CPF</th><th>Cargo</th><th>Diretoria</th></tr>
+    <tr><th>Nome</th><th>CPF</th><th>RG</th><th>Cargo</th><th>Diretoria</th></tr>
   </thead>
   <tbody>
     {% for membro in membros %}
     <tr>
       <td>{{ membro.nome }}</td>
       <td>{{ membro.cpf }}</td>
+      <td>{{ membro.rg or '—' }}</td>
       <td>{{ membro.cargo or '—' }}</td>
       <td>{{ membro.diretoria or '—' }}</td>
     </tr>

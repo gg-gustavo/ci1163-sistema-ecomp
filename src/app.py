@@ -14,11 +14,11 @@ BLUEPRINTS = [
 ]
 
 
-def create_app():
+def create_app(db_uri=None):
     app = Flask(__name__)
     app.secret_key = "ecomp-ci1163-dev-key"
     base = os.path.dirname(os.path.abspath(__file__))
-    app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:///" + os.path.join(base, "ecomp.db")
+    app.config["SQLALCHEMY_DATABASE_URI"] = db_uri or ("sqlite:///" + os.path.join(base, "ecomp.db"))
     app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
 
     db.init_app(app)

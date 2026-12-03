@@ -7,6 +7,13 @@
   <tr><th>Local</th><td>{{ atividade.local or '—' }}</td></tr>
   <tr><th>Objetivo</th><td>{{ atividade.objetivo or '—' }}</td></tr>
   <tr><th>Resumo</th><td>{{ atividade.resumo or '—' }}</td></tr>
+  <tr><th>Período de realização</th><td>
+    {% if atividade.periodo_inicio or atividade.periodo_fim %}
+      {{ atividade.periodo_inicio.strftime('%d/%m/%Y') if atividade.periodo_inicio else 'início aberto' }}
+      a {{ atividade.periodo_fim.strftime('%d/%m/%Y') if atividade.periodo_fim else 'fim aberto' }}
+    {% else %}—{% endif %}
+  </td></tr>
+  <tr><th>Edital de comunicação</th><td>{{ atividade.edital_comunicacao or '—' }}</td></tr>
 </table>
 
 <h3>Participantes</h3>
