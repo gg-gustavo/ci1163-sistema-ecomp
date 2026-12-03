@@ -20,6 +20,7 @@ package "Controle" as Controle {
     +cadastrarEtapasProjeto(projeto, etapas)
     +atualizarCronogramaEtapa(etapa, cronograma, status)
     +adicionarDesenvolvedorProjeto(projeto, desenvolvedor, papel)
+    +registrarHorasProjeto(projeto, membro, horas)
   }
   class AtividadesController {
     +cadastrarAtividade(dadosAtividade)

@@ -8,6 +8,13 @@ Ator -> Sistema: adicionarDesenvolvedorProjeto(projeto, desenvolvedor, papel)
 Sistema --> Ator: Exibir mensagem de sucesso
 Sistema --> Ator: Exibir tela inicial do projeto
 
+ref over Ator, Sistema
+  Ponto de extensão (ECU003): o desenvolvedor
+  registra as horas trabalhadas no projeto vinculado a ele.
+end ref
+Ator -> Sistema: registrarHorasProjeto(projeto, membro, horas)
+Sistema --> Ator: Exibir mensagem de sucesso
+
 note over Sistema
   ECU003: projeto e desenvolvedor existentes; sem desenvolvedor selecionado, informar erro.
 end note
