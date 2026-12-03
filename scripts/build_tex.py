@@ -136,6 +136,7 @@ def main():
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
 \usepackage[portuges]{babel}
+\usepackage{lmodern}
 \usepackage{graphicx}
 \usepackage[margin=2cm]{geometry}
 \usepackage{parskip}
@@ -180,7 +181,8 @@ Gabriel Shigueo, GRR20221261\par}
 
     p.append("\\clearpage\\section{Artefato 4 - Diagrama de Classes (Visão de Projeto)}\n")
     p.append(figure("figuras/diagrama-classes-projeto.png",
-                    "Visão de projeto: UI $\\rightarrow$ Controle $\\rightarrow$ Domínio $\\rightarrow$ Persistência"))
+                    "Visão de projeto: UI → Controle → Domínio → Persistência",
+                    maxwidth=r"\textwidth"))
     p.append(md_tex(open(os.path.join(DOCS, "04-classes", "README.md"), encoding="utf-8").read(), shift=1))
 
     p.append("\\clearpage\\section{Artefato 5 - Implementação}\n")

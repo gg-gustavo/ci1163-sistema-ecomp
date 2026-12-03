@@ -22,6 +22,7 @@ h3 { font-size: 11pt; color: #457b9d; }
 table { border-collapse: collapse; width: 100%; font-size: 9pt; margin: 8px 0; }
 th, td { border: 1px solid #999; padding: 4px 6px; text-align: left; vertical-align: top; }
 th { background: #f1faee; }
+figure { margin: 0; }
 img { max-width: 100%; max-height: 16cm; display: block; margin: 8px auto; }
 .page-break { page-break-before: always; }
 pre, code { font-size: 9pt; background: #f6f6f6; }
