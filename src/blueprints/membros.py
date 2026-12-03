@@ -7,6 +7,11 @@ from models import Membro, db
 
 bp = Blueprint("membros", __name__)
 
+DIRETORIAS_ECOMP = [
+    "Presidência", "Negócios", "Projetos", "Qualidade",
+    "Desenvolvimento Humano", "Administração Financeira", "Comunicação",
+]
+
 CAMPOS_OBRIGATORIOS = ["nome", "cpf", "rg", "email", "cargo", "diretoria"]
 
 
@@ -43,16 +48,16 @@ def novo():
 
         if not all(dados.values()):
             flash("Preencha todos os campos obrigatórios.", "error")
-            return render_template("membros/form.html", dados=dados)
+            return render_template("membros/form.html", dados=dados, diretorias=DIRETORIAS_ECOMP)
 
         if not cpf_valido(dados["cpf"]):
             flash("CPF inválido", "error")
-            return render_template("membros/form.html", dados=dados)
+            return render_template("membros/form.html", dados=dados, diretorias=DIRETORIAS_ECOMP)
 
         cpf_normalizado = apenas_digitos(dados["cpf"])
         if Membro.query.filter_by(cpf=cpf_normalizado).first():
             flash("CPF já cadastrado.", "error")
-            return render_template("membros/form.html", dados=dados)
+            return render_template("membros/form.html", dados=dados, diretorias=DIRETORIAS_ECOMP)
 
         db.session.add(
             Membro(
@@ -68,4 +73,4 @@ def novo():
         flash("Membro cadastrado com sucesso.", "success")
         return redirect(url_for("membros.index"))
 
-    return render_template("membros/form.html", dados={})
+    return render_template("membros/form.html", dados={}, diretorias=DIRETORIAS_ECOMP)

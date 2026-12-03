@@ -39,5 +39,6 @@ Projeto e implementação do sistema de relatórios da Ecomp (Trabalho Prático 
 ```bash
 cd src
 pip3 install -r requirements.txt
+python3 seed.py  # (opcional) dados de demonstração com as 7 diretorias da Ecomp
 python3 app.py   # http://localhost:5000
 ```

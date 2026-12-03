@@ -19,7 +19,12 @@
   <input id="cargo" name="cargo" value="{{ dados.cargo or '' }}" required>
 
   <label for="diretoria">Diretoria *</label>
-  <input id="diretoria" name="diretoria" value="{{ dados.diretoria or '' }}" required>
+  <select id="diretoria" name="diretoria" required>
+    <option value="" {% if not dados.diretoria %}selected{% endif %}>Selecione a diretoria</option>
+    {% for diretoria in diretorias %}
+      <option value="{{ diretoria }}" {% if dados.diretoria == diretoria %}selected{% endif %}>{{ diretoria }}</option>
+    {% endfor %}
+  </select>
 
   <p><button class="btn" type="submit">Cadastrar</button>
      <a class="btn" href="{{ url_for('membros.index') }}">Cancelar</a></p>
