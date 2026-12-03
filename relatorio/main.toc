@@ -65,19 +65,19 @@
 \contentsline {section}{\numberline {4}Artefato 4 - Diagrama de Classes (Visão de Projeto)}{21}{}%
 \contentsline {subsection}{\numberline {4.1}Diagrama de Classes - Visão de Projeto}{21}{}%
 \contentsline {subsubsection}{\numberline {4.1.1}Decisões GRASP}{21}{}%
-\contentsline {section}{\numberline {5}Artefato 5 - Implementação}{23}{}%
-\contentsline {section}{\numberline {6}Artefato 6 - Verificação e Validação dos Diagramas}{24}{}%
-\contentsline {subsection}{\numberline {6.1}Método}{24}{}%
-\contentsline {subsection}{\numberline {6.2}Ajustes de V\&V aplicados}{24}{}%
-\contentsline {subsection}{\numberline {6.3}Mapeamento código -> diagrama de classes}{24}{}%
-\contentsline {subsection}{\numberline {6.4}Suposições de projeto}{24}{}%
-\contentsline {subsection}{\numberline {6.5}Matriz de rastreabilidade}{25}{}%
-\contentsline {subsection}{\numberline {6.6}Decisões documentadas de projeto}{25}{}%
-\contentsline {section}{\numberline {7}Relatório - Trabalho Prático de Design de Software}{26}{}%
-\contentsline {subsection}{\numberline {7.1}Equipe}{26}{}%
-\contentsline {subsection}{\numberline {7.2}1. Artefatos entregues}{26}{}%
-\contentsline {subsection}{\numberline {7.3}2. Método de trabalho}{26}{}%
-\contentsline {subsection}{\numberline {7.4}3. Operações do sistema (espinha dorsal dos artefatos)}{26}{}%
-\contentsline {subsection}{\numberline {7.5}4. Implementação}{26}{}%
-\contentsline {subsection}{\numberline {7.6}5. Verificação e validação}{27}{}%
-\contentsline {subsection}{\numberline {7.7}6. Entrega}{27}{}%
+\contentsline {section}{\numberline {5}Artefato 5 - Implementação}{22}{}%
+\contentsline {section}{\numberline {6}Artefato 6 - Verificação e Validação dos Diagramas}{23}{}%
+\contentsline {subsection}{\numberline {6.1}Método}{23}{}%
+\contentsline {subsection}{\numberline {6.2}Ajustes de V\&V aplicados}{23}{}%
+\contentsline {subsection}{\numberline {6.3}Mapeamento código -> diagrama de classes}{23}{}%
+\contentsline {subsection}{\numberline {6.4}Suposições de projeto}{23}{}%
+\contentsline {subsection}{\numberline {6.5}Matriz de rastreabilidade}{24}{}%
+\contentsline {subsection}{\numberline {6.6}Decisões documentadas de projeto}{24}{}%
+\contentsline {section}{\numberline {7}Relatório - Trabalho Prático de Design de Software}{25}{}%
+\contentsline {subsection}{\numberline {7.1}Equipe}{25}{}%
+\contentsline {subsection}{\numberline {7.2}1. Artefatos entregues}{25}{}%
+\contentsline {subsection}{\numberline {7.3}2. Método de trabalho}{25}{}%
+\contentsline {subsection}{\numberline {7.4}3. Operações do sistema (espinha dorsal dos artefatos)}{25}{}%
+\contentsline {subsection}{\numberline {7.5}4. Implementação}{25}{}%
+\contentsline {subsection}{\numberline {7.6}5. Verificação e validação}{26}{}%
+\contentsline {subsection}{\numberline {7.7}6. Entrega}{26}{}%

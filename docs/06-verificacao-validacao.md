@@ -61,6 +61,7 @@ A visão de projeto é implementada em Flask com correspondência funcional: os 
 
 ## Decisões documentadas de projeto
 
+- `Relatorio` é um **snapshot** da geração (ECU007): registra tipo, filtros, data e o arquivo PDF do conteúdo integrado; não mantém associação persistente com as instâncias de origem — o diagrama de classes mostra isso com dependências tracejadas "consulta (geração)" de `Relatorio` para `Atividade`, `RegistroHoras` e `ItemFiscal` (Contrato 10 alinhado).
 - `Ecomp` (conceitual) não vira classe de projeto: a fachada é a aplicação Flask (`app.py`), conforme nota no diagrama de classes.
 - `Ecomper` (conceitual) é representado por `Membro`; `Desenvolvedor` e `Participante` referenciam `Membro` (o enunciado modela herança conceitual; na visão de projeto usou-se associação por simplicidade de persistência).
 - O enunciado cita CPF/RG no fluxo alternativo do ECU006; a implementação valida o CPF (dígitos verificadores) e exige a presença do RG no cadastro, que é persistido em `Membro.rg` (Contrato 09).

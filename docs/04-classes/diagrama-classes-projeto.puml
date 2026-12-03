@@ -3,7 +3,6 @@ title Diagrama de Classes — Visão de Projeto
 left to right direction
 skinparam packageStyle rectangle
 skinparam classAttributeIconSize 0
-skinparam linetype ortho
 
 package "UI" as UI {
   class ProjetosUI <<boundary>>
@@ -66,13 +65,6 @@ package "Domínio" as Dominio {
       projeto_id: Integer
       papel: String(60)
     }
-    class ItemFiscal <<entity>> {
-      id: Integer
-      projeto_id: Integer
-      tipo: String(10)
-      data: Date
-      valor: Float
-    }
     class Membro <<entity>> {
       id: Integer
       nome: String(120)
@@ -81,6 +73,11 @@ package "Domínio" as Dominio {
       email: String(120)
       cargo: String(60)
       diretoria: String(60)
+    }
+    class Participante <<entity>> {
+      id: Integer
+      atividade_id: Integer
+      membro_id: Integer
     }
     class Atividade <<entity>> {
       id: Integer
@@ -93,10 +90,19 @@ package "Domínio" as Dominio {
       periodo_fim: Date
       edital_comunicacao: String(255)
     }
-    class Participante <<entity>> {
+    class ItemFiscal <<entity>> {
       id: Integer
-      atividade_id: Integer
-      membro_id: Integer
+      projeto_id: Integer
+      tipo: String(10)
+      data: Date
+      valor: Float
+    }
+    class Relatorio <<entity>> {
+      id: Integer
+      tipo: String(20)
+      filtros_json: Text
+      gerado_em: DateTime
+      caminho_pdf: String(255)
     }
     class RegistroHoras <<entity>> {
       id: Integer
@@ -105,13 +111,6 @@ package "Domínio" as Dominio {
       projeto_id: Integer
       horas: Float
       registrado_em: DateTime
-    }
-    class Relatorio <<entity>> {
-      id: Integer
-      tipo: String(20)
-      filtros_json: Text
-      gerado_em: DateTime
-      caminho_pdf: String(255)
     }
 }
 
@@ -150,10 +149,18 @@ Membro "1" -- "0..*" Participante : participacoes
 Atividade "1" -- "0..*" RegistroHoras : registros_horas
 Membro "1" -- "0..*" RegistroHoras : registros_horas
 
+Relatorio -left..> Atividade : consulta (geração)
+Relatorio -left..> ItemFiscal : consulta (geração)
+Relatorio -up..> RegistroHoras : consulta (geração)
+
+note right of Relatorio
+  Snapshot: conteúdo integrado no PDF gerado;
+  sem associação persistente (ECU007)
+end note
 note bottom of Repositorio
   Persistência via Flask-SQLAlchemy / db.session.
 end note
-note bottom of Dominio
+note top of Dominio
   Ecomp não é classe de projeto:
   a facade é o app Flask.
 end note

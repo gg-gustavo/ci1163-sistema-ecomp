@@ -355,8 +355,8 @@ ECU007 - Gerar relatório; DSS: dss-07-gerar-relatorio.puml.
 \subsubsection{Pós-condições}
 \begin{itemize}
   \item Uma instância de \texttt{Relatorio} foi criada com o \texttt{tipo} solicitado, os \texttt{filtros} informados e \texttt{geradoEm} definido para o momento da geração.
-  \item O \texttt{Relatorio} agrega referências aos \texttt{Projeto} e/ou \texttt{Atividade} correspondentes aos filtros e ao tipo solicitado.
-  \item O relatório gerado fica disponível para visualização ou download em PDF; as instâncias de origem não são alteradas.
+  \item O conteúdo do \texttt{Relatorio} é a integração dos dados de origem (Atividade, RegistroHoras, Projeto e ItemFiscal) filtrados pelo tipo e pelos filtros solicitados, registrada no arquivo PDF gerado; \texttt{Relatorio} não mantém associação persistente com as instâncias de origem (snapshot), que não são alteradas.
+  \item O relatório gerado fica disponível para visualização ou download em PDF.
 \end{itemize}
 
 \subsubsection{Anotações}
@@ -514,6 +514,7 @@ gerarRelatorio & ECU007 & dss-07 & interacao-10 & 10 (GRR20221261) & \texttt{rel
 \subsection{Decisões documentadas de projeto}
 
 \begin{itemize}
+  \item \texttt{Relatorio} é um \textbf{snapshot} da geração (ECU007): registra tipo, filtros, data e o arquivo PDF do conteúdo integrado; não mantém associação persistente com as instâncias de origem — o diagrama de classes mostra isso com dependências tracejadas "consulta (geração)" de \texttt{Relatorio} para \texttt{Atividade}, \texttt{RegistroHoras} e \texttt{ItemFiscal} (Contrato 10 alinhado).
   \item \texttt{Ecomp} (conceitual) não vira classe de projeto: a fachada é a aplicação Flask (\texttt{app.py}), conforme nota no diagrama de classes.
   \item \texttt{Ecomper} (conceitual) é representado por \texttt{Membro}; \texttt{Desenvolvedor} e \texttt{Participante} referenciam \texttt{Membro} (o enunciado modela herança conceitual; na visão de projeto usou-se associação por simplicidade de persistência).
   \item O enunciado cita CPF/RG no fluxo alternativo do ECU006; a implementação valida o CPF (dígitos verificadores) e exige a presença do RG no cadastro, que é persistido em \texttt{Membro.rg} (Contrato 09).
